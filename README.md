@@ -22,8 +22,8 @@ The parser recognises these common column names:
 
 | Field | Recognised headers |
 |---|---|
-| Participant | `Name`, `Participant`, `Student`, `Solver`, `Username`, `Full Name` |
-| Score | `Score`, `Point`, `Points`, `Marks`, `Total Points`, `Total Score` |
+| Participant | Any header containing `Name`, `Participant`, `Student`, `Solver` or `Username` (for example, `Student Name`) |
+| Score | Any header containing `Score`, `Point` or `Mark` (for example, `Total Score` or `POTD Points`) |
 | Activity time (optional) | `Timestamp`, `Time`, `Date`, `Submitted At`, `Submission Time` |
 
 The sheet must be published to the web as CSV and accessible without signing in. Avoid including private information such as email addresses or phone numbers in the public sheet.
