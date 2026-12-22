@@ -2,8 +2,6 @@
 
 A responsive, static leaderboard for the **NeuraNauts Problem of the Day (POTD)** challenge. It turns the community's published Google Sheet into a live ranking board with a top-three podium, searchable standings, participant totals and automatic refreshes.
 
-- **Repository:** https://github.com/sarnick007/NeuraNauts-leaderboard-by-CtrlZ
-- **Live data source:** [Published NeuraNauts leaderboard sheet (CSV)](https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv)
 
 ## Features
 
