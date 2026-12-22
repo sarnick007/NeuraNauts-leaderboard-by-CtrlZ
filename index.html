@@ -3,56 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d18">
-  <meta name="description" content="NeuraNauts POTD leaderboard — track the daily problem-solving race.">
+  <meta name="theme-color" content="#052322">
+  <meta name="description" content="NeuraNauts Problem of the Day leaderboard by CtrlZ Community. Follow the standings and keep solving.">
   <meta property="og:title" content="NeuraNauts · POTD Leaderboard">
-  <meta property="og:description" content="Every problem solved moves you up. Track the NeuraNauts daily problem-solving race.">
-  <title>NeuraNauts · POTD Leaderboard</title>
+  <meta property="og:description" content="Think. Solve. Repeat. Follow the NeuraNauts Problem of the Day standings.">
+  <title>NeuraNauts · POTD Leaderboard | CtrlZ Community</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="NeuraNauts home">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4 32 11v14L20 32 8 25V11L20 4Z"/><path d="M20 11v18M12 15l16 10M28 15 12 25"/><circle cx="20" cy="20" r="3.2"/></svg></span>
-      <span class="brand-copy"><strong>NeuraNauts</strong><small>COMPUTING COMMUNITY</small></span>
-    </a>
-    <div class="topbar-right"><span class="live-indicator"><i></i> LIVE BOARD</span><span class="topbar-divider"></span><span class="season-label">POTD · SEASON 01</span></div>
-  </header>
-  <main class="page-shell">
-    <section class="intro">
-      <div class="eyebrow"><span class="eyebrow-line"></span> THINK. SOLVE. REPEAT.</div>
-      <h1>Problem of the Day<span class="title-accent">.</span><br><span class="title-light">Leaderboard</span></h1>
-      <p class="intro-copy">Every problem solved moves you up. Every day is a new chance to lead.</p>
-      <div class="month-chip"><span class="calendar-icon">◷</span><span id="monthDisplay">Loading season…</span></div>
-    </section>
-    <section class="stats-grid" aria-label="Leaderboard statistics">
-      <article class="stat-card"><span class="stat-label">ACTIVE SOLVERS</span><div class="stat-value" id="activeSolvers">—</div><span class="stat-note">Participants on the board</span></article>
-      <article class="stat-card"><span class="stat-label">TOTAL POINTS</span><div class="stat-value" id="totalPoints">—</div><span class="stat-note">Combined leaderboard points</span></article>
-      <article class="stat-card stat-card-highlight"><span class="stat-label">CURRENT LEADER</span><div class="stat-value stat-leader" id="currentLeader">—</div><span class="stat-note" id="leaderScore">Waiting for the first solve</span></article>
-    </section>
-    <section class="board-panel">
-      <div class="board-heading">
-        <div><div class="section-kicker">THE RACE IS ON</div><h2>Standings <span class="heading-count" id="playerCount">0</span></h2></div>
-        <div class="board-actions">
-          <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Find a solver…" autocomplete="off" aria-label="Search participants"></label>
-          <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-symbol" aria-hidden="true">↻</span><span>Refresh</span></button>
+  <div class="backdrop-lines" aria-hidden="true"></div>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="CtrlZ Community home">
+        <img class="brand-logo" src="/images/logo.png" alt="CtrlZ logo">
+        <span class="brand-name">CtrlZ<br><strong>Community</strong></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a class="active" href="#leaderboard">Leaderboard</a>
+        <span class="nav-context">NEURANAUTS · POTD</span>
+      </nav>
+      <div class="header-right">
+        <span class="live-pill"><i></i> LIVE BOARD</span>
+        <div class="social-links" aria-label="CtrlZ social media">
+          <a href="https://www.instagram.com/ctrlz.community/" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on Instagram" title="Instagram"><img src="/images/instagram.webp" alt=""></a>
+          <a href="https://x.com/ctrlz1234" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on X" title="X"><img src="/images/x.jpg" alt=""></a>
+          <a href="https://chat.whatsapp.com/BSXdz7ED716FVBBLQwoffE?mode=wwt" target="_blank" rel="noopener noreferrer" aria-label="Join CtrlZ on WhatsApp" title="WhatsApp"><img src="/images/whatsapp.png" alt=""></a>
+          <a href="https://www.linkedin.com/company/ctrlz-community/posts/" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on LinkedIn" title="LinkedIn"><img src="/images/linkedin.png" alt=""></a>
         </div>
       </div>
-      <div id="podium" class="podium" aria-label="Top three participants"></div>
-      <div class="table-wrap">
-        <table class="leaderboard-table"><thead><tr><th class="rank-column">RANK</th><th>PARTICIPANT</th><th class="points-column">POINTS</th><th class="updated-column">LAST ACTIVITY</th></tr></thead>
-          <tbody id="leaderboardBody"><tr><td colspan="4" class="loading-cell"><span class="loader"></span> Preparing the leaderboard…</td></tr></tbody>
-        </table>
-        <div id="emptyState" class="empty-state" hidden><div class="empty-orbit">✳</div><h3>The race starts here.</h3><p>Leaderboard data will appear as soon as the NeuraNauts Google Sheet is connected.</p></div>
-      </div>
-      <div class="board-foot"><span><i class="tiny-dot"></i> Rankings update automatically</span><span id="lastUpdated">Last synced: —</span></div>
-    </section>
-    <footer class="page-footer"><span>BUILT FOR THE CURIOUS MINDS OF <strong>NEURANAUTS</strong></span><span>CONSISTENCY IS A SUPERPOWER <b>✳</b></span></footer>
-  </main>
+    </header>
+
+    <main id="home">
+      <section class="hero">
+        <div class="hero-kicker"><span></span> NEURANAUTS · PROBLEM OF THE DAY</div>
+        <h1>NeuraNauts <em>POTD</em><br><span>Leaderboard</span></h1>
+        <p class="hero-copy">A little progress every day adds up to something extraordinary.<br class="desktop-break"> Solve consistently. Climb together. Make your mark.</p>
+        <div class="hero-meta">
+          <span class="season-badge"><b>✳</b> MONTHLY STANDINGS</span>
+          <span class="month-display" id="monthDisplay">Loading season…</span>
+        </div>
+      </section>
+
+      <section class="leaderboard-panel" id="leaderboard" aria-labelledby="board-title">
+        <div class="panel-topline"></div>
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">THE MONTHLY RACE</div>
+            <h2 id="board-title">Leaderboard<span class="heading-period">.</span></h2>
+            <p class="panel-subtitle">Every submission counts. Every point matters.</p>
+          </div>
+          <div class="panel-controls">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.4 4.4"></path></svg>
+              <input id="searchInput" type="search" placeholder="Search a participant…" autocomplete="off" aria-label="Search leaderboard participants">
+            </label>
+            <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span></button>
+          </div>
+        </div>
+
+        <div class="summary-strip" aria-label="Leaderboard summary">
+          <div class="summary-item"><span class="summary-label">SOLVERS</span><strong id="solverCount">—</strong></div>
+          <div class="summary-separator"></div>
+          <div class="summary-item"><span class="summary-label">POINTS EARNED</span><strong id="pointTotal">—</strong></div>
+          <div class="summary-separator"></div>
+          <div class="summary-item leader-summary"><span class="summary-label">CURRENT #1</span><strong id="leaderName">Awaiting first solve</strong></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="leaderboard-table">
+            <thead><tr><th class="rank-heading">RANK</th><th>PARTICIPANT</th><th class="score-heading">TOTAL POINTS</th><th class="time-heading">LATEST SUBMISSION</th><th class="arrow-heading"><span class="sr-only">Details</span></th></tr></thead>
+            <tbody id="leaderboardBody"><tr><td colspan="5" class="loading-cell"><span class="loader"></span> Loading NeuraNauts standings…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-symbol">✳</div>
+          <h3 id="emptyTitle">The leaderboard is warming up.</h3>
+          <p id="emptyMessage">The standings will appear as soon as the first valid POTD submissions arrive.</p>
+        </div>
+        <div class="panel-footer">
+          <span class="sync-status"><i></i><span id="syncMessage">Connecting to the live sheet…</span></span>
+          <span id="lastUpdated">Last updated: —</span>
+        </div>
+      </section>
+      <footer class="site-footer">
+        <span>BUILT FOR THE CURIOUS MINDS OF <strong>NEURANAUTS</strong></span>
+        <span>POWERED BY <strong>CTRLZ COMMUNITY</strong> <b>✳</b></span>
+      </footer>
+    </main>
+  </div>
   <script src="/script.js"></script>
 </body>
 </html>

@@ -1,173 +1,323 @@
 /*
  * NeuraNauts POTD Leaderboard
- * Reads a public Google Sheets CSV feed. Keep the published sheet read-only.
+ * Monthly standings sourced from the community's published Google Sheet.
  */
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv";
-const REFRESH_INTERVAL_MS = 30_000;
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv";
+const START_DATE = new Date("2026-12-22T00:00:00+05:30");
+const REFRESH_INTERVAL_MS = 15000;
 const TIME_ZONE = "Asia/Kolkata";
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 const els = {
-  body: $("leaderboardBody"), podium: $("podium"), month: $("monthDisplay"),
-  updated: $("lastUpdated"), active: $("activeSolvers"), points: $("totalPoints"),
-  leader: $("currentLeader"), leaderScore: $("leaderScore"), count: $("playerCount"),
-  search: $("searchInput"), refresh: $("refreshButton"), empty: $("emptyState")
+  body: $("leaderboardBody"),
+  month: $("monthDisplay"),
+  updated: $("lastUpdated"),
+  sync: $("syncMessage"),
+  solvers: $("solverCount"),
+  points: $("pointTotal"),
+  leader: $("leaderName"),
+  search: $("searchInput"),
+  refresh: $("refreshButton"),
+  empty: $("emptyState"),
+  emptyTitle: $("emptyTitle"),
+  emptyMessage: $("emptyMessage")
 };
-let players = [];
-let fetching = false;
+
+let leaderboardData = [];
+let isFetching = false;
+let latestError = "";
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[character]);
 }
 
-function parseCSV(csv) {
-  const text = String(csv).replace(/^\uFEFF/, "");
+function parseCSV(text) {
+  const input = String(text).replace(/^\uFEFF/, "");
   const rows = [];
-  let row = [], cell = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i], next = text[i + 1];
-    if (ch === '"' && quoted && next === '"') { cell += '"'; i++; }
-    else if (ch === '"') quoted = !quoted;
-    else if (ch === "," && !quoted) { row.push(cell); cell = ""; }
-    else if ((ch === "\n" || ch === "\r") && !quoted) {
-      if (ch === "\r" && next === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += ch;
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < input.length; i++) {
+    const character = input[i];
+    const next = input[i + 1];
+
+    if (character === '"' && quoted && next === '"') {
+      cell += '"';
+      i++;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && next === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
   }
-  if (cell.length || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter(r => r.some(v => String(v).trim() !== ""));
+
+  if (cell.length || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter(values => values.some(value => String(value).trim() !== ""));
 }
 
-function parseDate(value) {
-  const raw = String(value ?? "").trim();
-  if (!raw) return null;
-  const parsed = new Date(raw);
-  if (!Number.isNaN(parsed.getTime())) return parsed;
-  const m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-  if (!m) return null;
-  let month = Number(m[1]), day = Number(m[2]);
-  if (month > 12) [day, month] = [month, day];
-  const date = new Date(Number(m[3]), month - 1, day, Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
-  return Number.isNaN(date.getTime()) ? null : date;
+function getISTDateParts(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(date);
+
+  return {
+    year: Number(parts.find(part => part.type === "year").value),
+    month: Number(parts.find(part => part.type === "month").value),
+    day: Number(parts.find(part => part.type === "day").value)
+  };
 }
 
-function formatDate(date) {
-  if (!date) return "—";
+function getActiveWindow(now = new Date()) {
+  const { year, month } = getISTDateParts(now);
+  const startOfMonth = new Date(Date.UTC(year, month - 1, 1) - IST_OFFSET_MS);
+  const endOfMonth = new Date(Date.UTC(year, month, 1) - IST_OFFSET_MS - 1);
+  const start = startOfMonth < START_DATE ? START_DATE : startOfMonth;
+  const label = new Intl.DateTimeFormat("en-IN", {
+    timeZone: TIME_ZONE,
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  return { start, end: endOfMonth, label };
+}
+
+/*
+ * Google Forms timestamps usually arrive as MM/DD/YYYY. If the first
+ * number exceeds 12, interpret the date as DD/MM/YYYY. Time-only values
+ * inherit the previous valid row's date in IST.
+ */
+function parseTimestamp(raw, fallbackDate = START_DATE) {
+  const value = String(raw ?? "").trim();
+  if (!value) return new Date(NaN);
+
+  const timeOnly = value.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(am|pm))?$/i);
+  if (timeOnly) {
+    let hour = Number(timeOnly[1]);
+    const minute = Number(timeOnly[2]);
+    const second = Number(timeOnly[3] || "0");
+    const meridiem = (timeOnly[4] || "").toLowerCase();
+
+    if (meridiem === "pm" && hour < 12) hour += 12;
+    if (meridiem === "am" && hour === 12) hour = 0;
+
+    const dateParts = getISTDateParts(fallbackDate);
+    return new Date(Date.UTC(
+      dateParts.year, dateParts.month - 1, dateParts.day, hour, minute, second
+    ) - IST_OFFSET_MS);
+  }
+
+  const direct = new Date(value);
+  if (!Number.isNaN(direct.getTime())) return direct;
+
+  const dateMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i);
+  if (dateMatch) {
+    let first = Number(dateMatch[1]);
+    let secondPart = Number(dateMatch[2]);
+    const year = Number(dateMatch[3]);
+    const isDayFirst = first > 12;
+    const month = isDayFirst ? secondPart : first;
+    const day = isDayFirst ? first : secondPart;
+    let hour = Number(dateMatch[4] || "0");
+    const minute = Number(dateMatch[5] || "0");
+    const seconds = Number(dateMatch[6] || "0");
+    const meridiem = (dateMatch[7] || "").toLowerCase();
+
+    if (meridiem === "pm" && hour < 12) hour += 12;
+    if (meridiem === "am" && hour === 12) hour = 0;
+
+    return new Date(Date.UTC(year, month - 1, day, hour, minute, seconds) - IST_OFFSET_MS);
+  }
+
+  return new Date(NaN);
+}
+
+function formatDate(date, includeSeconds = false) {
+  if (!date || Number.isNaN(date.getTime())) return "—";
   return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE
+    timeZone: TIME_ZONE,
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(includeSeconds ? { second: "2-digit" } : {})
   }).format(date);
 }
 
-function aggregateRows(rows) {
-  if (!rows.length) return [];
-  const headers = rows.shift().map(h => h.trim().toLowerCase().replace(/[_-]+/g, " "));
-  const nameIndex = headers.findIndex(h => /\\b(name|participant|student|solver|username|user name)\\b/.test(h));
-  const scoreIndex = headers.findIndex(h => /\\b(score|points?|marks?)\\b/.test(h));
-  const timeIndex = headers.findIndex(h => /\\b(timestamp|time|date|submitted at|submission time)\\b/.test(h));
-  if (nameIndex < 0 || scoreIndex < 0) {
-    throw new Error("The published sheet needs a Name/Participant and Score/Points column.");
+function getInitials(name) {
+  return String(name).trim().split(/\s+/).slice(0, 2)
+    .map(part => part[0] || "").join("").toUpperCase();
+}
+
+function findColumn(headers, matcher) {
+  return headers.findIndex(header => matcher.test(header));
+}
+
+function buildStandings(csv) {
+  const rows = parseCSV(csv);
+  if (!rows.length) throw new Error("The published Google Sheet contains no CSV header row.");
+
+  const headers = rows.shift().map(header =>
+    header.trim().toLowerCase().replace(/[_-]+/g, " ")
+  );
+
+  const timestampIndex = findColumn(headers, /timestamp|submitted at|submission time|^date$|^time$/);
+  const nameIndex = findColumn(headers, /\b(name|participant|student|solver|username)\b/);
+  const scoreIndex = findColumn(headers, /\b(score|points?|marks?)\b/);
+
+  if (timestampIndex < 0 || nameIndex < 0 || scoreIndex < 0) {
+    throw new Error("The sheet must contain Timestamp, Name and Score columns.");
   }
-  const byName = new Map();
+
+  const window = getActiveWindow();
+  let lastValidDate = window.start;
+  const entries = [];
+
   for (const row of rows) {
     const name = String(row[nameIndex] ?? "").replace(/\s+/g, " ").trim();
     const scoreText = String(row[scoreIndex] ?? "").replace(/,/g, "").trim();
     const score = Number(scoreText);
-    if (!name || scoreText === "" || !Number.isFinite(score)) continue;
-    const date = timeIndex >= 0 ? parseDate(row[timeIndex]) : null;
-    const key = name.toLocaleLowerCase();
-    if (!byName.has(key)) byName.set(key, { name, score: 0, last: null });
-    const player = byName.get(key);
-    player.score += score;
-    if (date && (!player.last || date > player.last)) player.last = date;
+    const timestamp = parseTimestamp(row[timestampIndex], lastValidDate);
+
+    if (!Number.isNaN(timestamp.getTime())) lastValidDate = timestamp;
+    if (!name || scoreText === "" || !Number.isFinite(score) || Number.isNaN(timestamp.getTime())) continue;
+    if (timestamp < window.start || timestamp > window.end) continue;
+
+    entries.push({
+      name,
+      key: name.toLocaleLowerCase(),
+      score,
+      timestamp
+    });
   }
-  return [...byName.values()].sort((a, b) => b.score - a.score || (b.last?.getTime() ?? 0) - (a.last?.getTime() ?? 0));
+
+  const players = new Map();
+  for (const entry of entries) {
+    if (!players.has(entry.key)) {
+      players.set(entry.key, {
+        name: entry.name,
+        totalScore: entry.score,
+        lastTime: entry.timestamp
+      });
+    } else {
+      const player = players.get(entry.key);
+      player.totalScore += entry.score;
+      if (entry.timestamp > player.lastTime) player.lastTime = entry.timestamp;
+    }
+  }
+
+  const standings = Array.from(players.values());
+  standings.sort((a, b) => {
+    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+    return a.lastTime - b.lastTime;
+  });
+
+  return { standings, submissionCount: entries.length, window };
 }
 
-function initials(name) {
-  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
-}
+function renderRow(player, index) {
+  const rank = index + 1;
+  const topClass = rank <= 3 ? " top-" + rank : "";
+  const medal = rank === 1 ? "♛" : rank === 2 ? "♜" : rank === 3 ? "♟" : "";
+  const medalMarkup = medal ? '<span class="rank-medal" aria-hidden="true">' + medal + '</span>' : '<span class="rank-medal" aria-hidden="true"></span>';
 
-function renderPodium() {
-  const top = players.slice(0, 3);
-  const ordered = top.length === 3 ? [top[1], top[0], top[2]] : top;
-  const symbols = { 1: "Ⅱ", 2: "♛", 3: "Ⅲ" };
-  els.podium.innerHTML = ordered.map(player => {
-    const rank = players.indexOf(player) + 1;
-    return `<article class="podium-card ${rank === 1 ? "first" : ""}">
-      <div class="podium-top"><span>RANK 0${rank}</span><span class="podium-medal">${rank === 1 ? "♛" : rank === 2 ? "Ⅱ" : symbols[3]}</span></div>
-      <div><div class="podium-name">${escapeHTML(player.name)}</div><div class="podium-score">${player.score.toLocaleString("en-IN")} POINTS</div></div>
-    </article>`;
-  }).join("");
+  return '<tr class="' + topClass.trim() + '">' +
+    '<td class="rank-cell"><span class="rank-wrap">' + medalMarkup +
+      '<span class="rank-number">' + rank + '</span></span></td>' +
+    '<td><div class="participant"><span class="avatar">' + escapeHTML(getInitials(player.name)) +
+      '</span><span class="participant-name">' + escapeHTML(player.name) + '</span></div></td>' +
+    '<td class="points-cell">' + player.totalScore.toLocaleString("en-IN") + '</td>' +
+    '<td class="time-cell">' + escapeHTML(formatDate(player.lastTime)) + '</td>' +
+    '<td class="row-arrow" aria-hidden="true">→</td></tr>';
 }
 
 function render() {
   const query = els.search.value.trim().toLocaleLowerCase();
-  const visible = players.filter(p => p.name.toLocaleLowerCase().includes(query));
-  els.count.textContent = String(players.length);
-  els.active.textContent = players.length.toLocaleString("en-IN");
-  els.points.textContent = players.reduce((sum, p) => sum + p.score, 0).toLocaleString("en-IN");
-  els.leader.textContent = players[0]?.name ?? "—";
-  els.leaderScore.textContent = players[0] ? `${players[0].score.toLocaleString("en-IN")} points earned` : "Waiting for the first solve";
-  renderPodium();
+  const visible = leaderboardData.filter(player => player.name.toLocaleLowerCase().includes(query));
+  const totalPoints = leaderboardData.reduce((sum, player) => sum + player.totalScore, 0);
 
-  if (!players.length || !visible.length) {
+  els.solvers.textContent = leaderboardData.length.toLocaleString("en-IN");
+  els.points.textContent = totalPoints.toLocaleString("en-IN");
+  els.leader.textContent = leaderboardData[0] ? leaderboardData[0].name : "Awaiting first solve";
+
+  if (!visible.length) {
     els.body.innerHTML = "";
     els.empty.hidden = false;
-    els.empty.querySelector("h3").textContent = players.length ? "No matching solver." : "The race starts here.";
-    els.empty.querySelector("p").textContent = players.length
-      ? "Try another name or clear your search."
-      : "No scored submissions are available yet. Check that the published sheet contains participant and score columns.";
+    if (leaderboardData.length && query) {
+      els.emptyTitle.textContent = "No matching participant.";
+      els.emptyMessage.textContent = "Try a different name or clear your search to see the full board.";
+    } else {
+      els.emptyTitle.textContent = latestError ? "The live sheet could not be loaded." : "The leaderboard is warming up.";
+      els.emptyMessage.textContent = latestError
+        ? "Check that the Google Sheet is published as CSV and includes Timestamp, Name and Score columns."
+        : "No valid submissions have been recorded for this month yet. Keep an eye on this space.";
+    }
     return;
   }
+
   els.empty.hidden = true;
-  els.body.innerHTML = visible.map(player => {
-    const rank = players.indexOf(player) + 1;
-    return `<tr>
-      <td class="rank-cell">#${String(rank).padStart(2, "0")}</td>
-      <td><div class="participant-cell"><span class="avatar">${escapeHTML(initials(player.name))}</span><span>${escapeHTML(player.name)}</span></div></td>
-      <td class="points-cell">${player.score.toLocaleString("en-IN")}</td>
-      <td class="time-cell">${escapeHTML(formatDate(player.last))}</td>
-    </tr>`;
-  }).join("");
+  els.body.innerHTML = visible.map(player => renderRow(player, leaderboardData.indexOf(player))).join("");
 }
 
-async function refreshLeaderboard() {
-  if (fetching) return;
-  fetching = true;
+async function fetchLeaderboard() {
+  if (isFetching) return;
+  isFetching = true;
   els.refresh.disabled = true;
   els.refresh.classList.add("is-refreshing");
+  els.sync.textContent = "Syncing with the live sheet…";
+
   try {
-    const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "_=" + Date.now();
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) throw new Error("Google Sheets HTTP " + response.status);
+    const separator = SHEET_URL.includes("?") ? "&" : "?";
+    const response = await fetch(SHEET_URL + separator + "_=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("Google Sheets returned HTTP " + response.status);
+
     const csv = await response.text();
-    const freshPlayers = aggregateRows(parseCSV(csv));
-    players = freshPlayers;
+    const result = buildStandings(csv);
+    leaderboardData = result.standings;
+    latestError = "";
+
+    els.month.textContent = result.window.label;
+    els.sync.textContent = "Live · " + result.submissionCount.toLocaleString("en-IN") + " valid submissions";
+    els.updated.textContent = "Last updated: " + formatDate(new Date(), true) + " IST";
     render();
-    els.updated.textContent = "Last synced: " + formatDate(new Date()) + " IST";
   } catch (error) {
-    console.error("Leaderboard refresh failed:", error);
-    els.updated.textContent = "Sync failed · check sheet access";
-    if (!players.length) {
-      els.body.innerHTML = '<tr><td colspan="4" class="loading-cell">Unable to load leaderboard. Please try again.</td></tr>';
-    }
+    console.error("NeuraNauts leaderboard sync failed:", error);
+    latestError = error.message || "Unable to load CSV";
+    els.sync.textContent = "Connection issue · retrying automatically";
+    els.updated.textContent = "Last updated: " + formatDate(new Date(), true) + " IST";
+    render();
   } finally {
-    fetching = false;
+    isFetching = false;
     els.refresh.disabled = false;
     els.refresh.classList.remove("is-refreshing");
   }
 }
 
-els.month.textContent = new Intl.DateTimeFormat("en-IN", {
-  month: "long", year: "numeric", timeZone: TIME_ZONE
-}).format(new Date());
+els.month.textContent = getActiveWindow().label;
 els.search.addEventListener("input", render);
-els.refresh.addEventListener("click", refreshLeaderboard);
+els.refresh.addEventListener("click", fetchLeaderboard);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") refreshLeaderboard();
+  if (document.visibilityState === "visible") fetchLeaderboard();
 });
-window.addEventListener("online", refreshLeaderboard);
-refreshLeaderboard();
-setInterval(refreshLeaderboard, REFRESH_INTERVAL_MS);
+window.addEventListener("online", fetchLeaderboard);
+
+fetchLeaderboard();
+setInterval(fetchLeaderboard, REFRESH_INTERVAL_MS);

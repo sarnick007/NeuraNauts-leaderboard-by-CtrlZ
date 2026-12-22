@@ -1,73 +1,63 @@
 # NeuraNauts POTD Leaderboard
 
-A responsive, static leaderboard for the **NeuraNauts Problem of the Day (POTD)** challenge. It turns the community's published Google Sheet into a live ranking board with a top-three podium, searchable standings, participant totals and automatic refreshes.
+A responsive, monthly Problem of the Day leaderboard for **NeuraNauts**, presented with **CtrlZ Community** branding. The site reads the published Google Sheets CSV, combines each participant's points, ranks the current month's submissions and refreshes automatically.
 
+## Live project
+
+- Website: https://neuranauts-leaderboard-by-ctrlz.vercel.app/
+- Repository: https://github.com/sarnick007/NeuraNauts-leaderboard-by-CtrlZ
+- Data source: [Published Google Sheets CSV](https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv)
 
 ## Features
 
-- Responsive dark interface with a top-three podium and searchable standings.
-- Reads the published Google Sheets CSV directly in the browser; no API key or backend required.
-- Aggregates scores by participant name (case-insensitive).
-- Ranks participants by total points and displays their latest activity when a timestamp is available.
-- Refreshes every 30 seconds, when the browser tab becomes active, and when the user clicks Refresh.
-- Built with vanilla HTML, CSS and JavaScript. No framework, package manager or build step is required.
+- Dribbble-inspired dark teal leaderboard presentation with a soft mint outer background.
+- CtrlZ Community logo and clickable Instagram, X, WhatsApp and LinkedIn links.
+- Live Google Sheets CSV fetch, refreshed every 15 seconds and when the tab becomes visible or the browser reconnects.
+- Monthly standings using the Asia/Kolkata time zone.
+- Scores aggregated per participant (case-insensitive), sorted by total points and then earliest latest-submission time.
+- Search, responsive horizontal table scrolling, top-three styling, and loading/empty/error states.
+- Vanilla HTML, CSS and JavaScript. No build step, API key or server-side database required.
 
-## How scoring works
+## Google Sheets format
 
-Each valid row in the published CSV contributes its score to that participant's total. Rows with the same participant name (ignoring letter case and extra whitespace) are combined. Participants are sorted by total points in descending order. A timestamp/date column is optional and is used to show the participant's latest activity.
+The published CSV must include these columns:
 
-The parser recognises these common column names:
-
-| Field | Recognised headers |
+| Required field | Example header |
 |---|---|
-| Participant | Any header containing `Name`, `Participant`, `Student`, `Solver` or `Username` (for example, `Student Name`) |
-| Score | Any header containing `Score`, `Point` or `Mark` (for example, `Total Score` or `POTD Points`) |
-| Activity time (optional) | `Timestamp`, `Time`, `Date`, `Submitted At`, `Submission Time` |
+| Submission time | Timestamp |
+| Participant name | Name |
+| Points earned | Score |
 
-The sheet must be published to the web as CSV and accessible without signing in. Avoid including private information such as email addresses or phone numbers in the public sheet.
+Google Forms-style time-only values are interpreted using the previous row's date in IST. Standard timestamp strings are also accepted. The site ignores invalid rows and submissions outside the active monthly window.
 
-## Google Sheets data source
-
-The site is configured to read the NeuraNauts published CSV feed. Its URL is set in `script.js` as `SHEET_CSV_URL`. To change the data source later, replace that value with the new **Publish to web → CSV** URL.
+The leaderboard window starts on **22 December 2026** for the initial month. From the following month onward, the window resets at the start of each calendar month in IST.
 
 ## Run locally
 
-No installation is required. From the repository root, run:
+From the project root, run a local static server:
 
-```bash
-python -m http.server 8000
-```
+    python -m http.server 8000
 
-Then open [http://localhost:8000](http://localhost:8000).
+Then open http://localhost:8000.
 
-## Deploy on Vercel
+## Deploy
 
-This is a static website and does not need a build command.
-
-1. Sign in to [Vercel](https://vercel.com/) and select **Add New → Project**.
-2. Import `sarnick007/NeuraNauts-leaderboard-by-CtrlZ` from GitHub.
-3. Choose **Other** as the Framework Preset and keep the Root Directory at the repository root.
-4. Leave the Build Command and Install Command empty. Use `.` as the Output Directory if Vercel asks for one.
-5. Deploy. Connect the Git repository to the Vercel project so pushes to `main` trigger production deployments.
-
-The included `vercel.json` provides minimal static-site configuration. There are no Vercel tokens, service keys or credentials in this repository.
+The repository is configured for Vercel static hosting. Import this repository into Vercel with the **Other** framework preset, repository root as the Root Directory, and no Build or Install command. A push to the connected production branch will trigger a new deployment.
 
 ## Project structure
 
-```text
-.
-├── index.html   # Page structure and metadata
-├── style.css    # Responsive dark visual design
-├── script.js    # CSV loading, parsing, scoring and rendering
-├── vercel.json  # Vercel static-site configuration
-└── README.md
-```
+- index.html — page structure and branding.
+- style.css — responsive visual design.
+- script.js — published CSV fetch, monthly scoring, sorting and rendering.
+- images/ — CtrlZ logo and social media icons copied from the original public CtrlZ leaderboard repository.
+- vercel.json — static-site configuration.
 
-## Customisation
+## CtrlZ Community links
 
-- Page content and metadata: `index.html`
-- Colours, spacing and responsive layout: `style.css`
-- CSV URL, column matching, scoring, sorting and refresh interval: `script.js`
+- Instagram: https://www.instagram.com/ctrlz.community/
+- X: https://x.com/ctrlz1234
+- WhatsApp: https://chat.whatsapp.com/BSXdz7ED716FVBBLQwoffE?mode=wwt
+- LinkedIn: https://www.linkedin.com/company/ctrlz-community/posts/
 
 ---
 
