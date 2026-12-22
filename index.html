@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#052322">
+  <meta name="theme-color" content="#f5fbfd">
   <meta name="description" content="NeuraNauts Problem of the Day leaderboard by CtrlZ Community. Follow the standings and keep solving.">
   <meta property="og:title" content="NeuraNauts · POTD Leaderboard">
   <meta property="og:description" content="Think. Solve. Repeat. Follow the NeuraNauts Problem of the Day standings.">
@@ -11,15 +11,24 @@
   <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("neuranauts-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (_) {}
+  </script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="backdrop-lines" aria-hidden="true"></div>
+  <div class="page-glow page-glow-one" aria-hidden="true"></div>
+  <div class="page-glow page-glow-two" aria-hidden="true"></div>
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="#home" aria-label="CtrlZ Community home">
-        <img class="brand-logo" src="/images/logo.png" alt="CtrlZ logo">
+        <span class="brand-logo-wrap"><img class="brand-logo" src="/images/logo.png" alt="CtrlZ logo"></span>
         <span class="brand-name">CtrlZ<br><strong>Community</strong></span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
@@ -29,6 +38,10 @@
       </nav>
       <div class="header-right">
         <span class="live-pill"><i></i> LIVE BOARD</span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <span class="theme-symbol" id="themeSymbol" aria-hidden="true">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
         <div class="social-links" aria-label="CtrlZ social media">
           <a href="https://www.instagram.com/ctrlz.community/" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on Instagram" title="Instagram"><img src="/images/instagram.webp" alt=""></a>
           <a href="https://x.com/ctrlz1234" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on X" title="X"><img src="/images/x.jpg" alt=""></a>
@@ -40,17 +53,25 @@
 
     <main id="home">
       <section class="hero">
-        <div class="hero-kicker"><span></span> NEURANAUTS · PROBLEM OF THE DAY</div>
-        <h1>NeuraNauts <em>POTD</em><br><span>Leaderboard</span></h1>
-        <p class="hero-copy">A little progress every day adds up to something extraordinary.<br class="desktop-break"> Solve consistently. Climb together. Make your mark.</p>
-        <div class="hero-meta">
-          <span class="season-badge"><b>✳</b> MONTHLY STANDINGS</span>
-          <span class="month-display" id="monthDisplay">Loading season…</span>
+        <div class="hero-cloud hero-cloud-a" aria-hidden="true"></div>
+        <div class="hero-cloud hero-cloud-b" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-kicker"><span></span> NEURANAUTS · PROBLEM OF THE DAY</div>
+          <h1>Think clearly.<br><span>Solve brilliantly.</span></h1>
+          <p class="hero-copy">A little progress every day adds up to something extraordinary.<br class="desktop-break"> Track your streak, climb the standings, and make your mark.</p>
+          <div class="hero-meta">
+            <span class="season-badge"><b>✳</b> MONTHLY STANDINGS</span>
+            <span class="month-display" id="monthDisplay">Loading season…</span>
+          </div>
+        </div>
+        <div class="hero-note" aria-hidden="true">
+          <span class="hero-note-dot"></span>
+          <span>ONE PROBLEM AT A TIME</span>
+          <span class="hero-note-star">✳</span>
         </div>
       </section>
 
       <section class="leaderboard-panel" id="leaderboard" aria-labelledby="board-title">
-        <div class="panel-topline"></div>
         <div class="panel-header">
           <div>
             <div class="panel-kicker">THE MONTHLY RACE</div>
@@ -90,6 +111,12 @@
           <span id="lastUpdated">Last updated: —</span>
         </div>
       </section>
+
+      <section class="closing-note">
+        <span class="closing-spark">✳</span>
+        <p>Consistency beats intensity.<br><strong>Keep showing up, NeuraNauts.</strong></p>
+      </section>
+
       <footer class="site-footer">
         <span>BUILT FOR THE CURIOUS MINDS OF <strong>NEURANAUTS</strong></span>
         <span>POWERED BY <strong>CTRLZ COMMUNITY</strong> <b>✳</b></span>
@@ -97,5 +124,6 @@
     </main>
   </div>
   <script src="/script.js"></script>
+  <script src="/theme.js"></script>
 </body>
 </html>
