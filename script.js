@@ -63,9 +63,9 @@ function formatDate(date) {
 function aggregateRows(rows) {
   if (!rows.length) return [];
   const headers = rows.shift().map(h => h.trim().toLowerCase().replace(/[_-]+/g, " "));
-  const nameIndex = headers.findIndex(h => /^(name|participant|student|solver|username|user name|full name)$/.test(h));
-  const scoreIndex = headers.findIndex(h => /^(score|points?|marks?|total points|total score)$/.test(h));
-  const timeIndex = headers.findIndex(h => /^(timestamp|time|date|submitted at|submission time)$/.test(h));
+  const nameIndex = headers.findIndex(h => /\\b(name|participant|student|solver|username|user name)\\b/.test(h));
+  const scoreIndex = headers.findIndex(h => /\\b(score|points?|marks?)\\b/.test(h));
+  const timeIndex = headers.findIndex(h => /\\b(timestamp|time|date|submitted at|submission time)\\b/.test(h));
   if (nameIndex < 0 || scoreIndex < 0) {
     throw new Error("The published sheet needs a Name/Participant and Score/Points column.");
   }
