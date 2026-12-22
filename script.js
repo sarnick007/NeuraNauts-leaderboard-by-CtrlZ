@@ -2,7 +2,7 @@
  * NeuraNauts POTD Leaderboard
  * Monthly standings sourced from the community's published Google Sheet.
  */
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv";
+const SHEET_URL = "/leaderboard.csv";
 const START_DATE = new Date("2026-12-22T00:00:00+05:30");
 const REFRESH_INTERVAL_MS = 15000;
 const TIME_ZONE = "Asia/Kolkata";
@@ -125,7 +125,7 @@ function parseTimestamp(raw, fallbackDate = START_DATE) {
     ) - IST_OFFSET_MS);
   }
 
-  const direct = new Date(value);
+  const direct = value.includes("/") ? new Date(NaN) : new Date(value);
   if (!Number.isNaN(direct.getTime())) return direct;
 
   const dateMatch = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i);
@@ -133,7 +133,7 @@ function parseTimestamp(raw, fallbackDate = START_DATE) {
     let first = Number(dateMatch[1]);
     let secondPart = Number(dateMatch[2]);
     const year = Number(dateMatch[3]);
-    const isDayFirst = first > 12;
+    const isDayFirst = true; // leaderboard.csv uses DD/MM/YYYY
     const month = isDayFirst ? secondPart : first;
     const day = isDayFirst ? first : secondPart;
     let hour = Number(dateMatch[4] || "0");
@@ -244,7 +244,7 @@ function renderRow(player, index) {
       '<span class="rank-number">' + rank + '</span></span></td>' +
     '<td><div class="participant"><span class="avatar">' + escapeHTML(getInitials(player.name)) +
       '</span><span class="participant-name">' + escapeHTML(player.name) + '</span></div></td>' +
-    '<td class="points-cell">' + player.totalScore.toLocaleString("en-IN") + '</td>' +
+    '<td class="points-cell" style="--w:' + (player.totalScore / (leaderboardData[0].totalScore || 1) * 100) + '%">' + player.totalScore.toLocaleString("en-IN") + '</td>' +
     '<td class="time-cell">' + escapeHTML(formatDate(player.lastTime)) + '</td>' +
     '<td class="row-arrow" aria-hidden="true">→</td></tr>';
 }
@@ -282,7 +282,7 @@ async function fetchLeaderboard() {
   isFetching = true;
   els.refresh.disabled = true;
   els.refresh.classList.add("is-refreshing");
-  els.sync.textContent = "Syncing with the live sheet…";
+  els.sync.textContent = "Syncing with the score file…";
 
   try {
     const separator = SHEET_URL.includes("?") ? "&" : "?";
@@ -295,7 +295,7 @@ async function fetchLeaderboard() {
     latestError = "";
 
     els.month.textContent = result.window.label;
-    els.sync.textContent = "Live · " + result.submissionCount.toLocaleString("en-IN") + " valid submissions";
+    els.sync.textContent = "Up to date · " + result.submissionCount.toLocaleString("en-IN") + " valid submissions";
     els.updated.textContent = "Last updated: " + formatDate(new Date(), true) + " IST";
     render();
   } catch (error) {

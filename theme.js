@@ -13,7 +13,7 @@
     root.dataset.theme = selected;
 
     if (themeMeta) {
-      themeMeta.setAttribute("content", selected === "dark" ? "#081417" : "#f5fbfd");
+      themeMeta.setAttribute("content", selected === "dark" ? "#070b14" : "#ffffff");
     }
 
     const isDark = selected === "dark";
