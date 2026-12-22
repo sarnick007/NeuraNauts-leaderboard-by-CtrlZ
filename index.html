@@ -11,90 +11,49 @@
   <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
     try {
       const savedTheme = localStorage.getItem("neuranauts-theme");
       if (savedTheme === "light" || savedTheme === "dark") {
         document.documentElement.dataset.theme = savedTheme;
+      } else if (matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.dataset.theme = "dark";
       }
     } catch (_) {}
   </script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="page-glow page-glow-one" aria-hidden="true"></div>
-  <div class="page-glow page-glow-two" aria-hidden="true"></div>
-  <div class="site-shell">
+<main id="home">
+  <section class="sky">
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="CtrlZ Community home">
-        <span class="brand-logo-wrap"><img class="brand-logo" src="/images/logo.png" alt="CtrlZ logo"></span>
-        <span class="brand-name">CtrlZ<br><strong>Community</strong></span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#home">Home</a>
-        <a class="active" href="#leaderboard">Leaderboard</a>
-        <span class="nav-context">NEURANAUTS · POTD</span>
-      </nav>
-      <div class="header-right">
-        <span class="live-pill"><i></i> LIVE BOARD</span>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
-          <span class="theme-symbol" id="themeSymbol" aria-hidden="true">☾</span>
-          <span id="themeLabel">Dark</span>
-        </button>
+      <a class="brand" href="#home"><img src="/images/logo.png" alt="">CtrlZ Community</a>
+      <nav aria-label="Main"><a href="#leaderboard">Leaderboard</a><a href="#rules">How ranking works</a></nav>
+      <button class="theme-toggle" id="themeToggle" type="button"><span id="themeSymbol" aria-hidden="true">☾</span> <span id="themeLabel">Dark</span></button>
+    </header>
+    <div class="hero">
+      <p class="month" id="monthDisplay">Loading season…</p>
+      <h1>One problem a day.<br>See who keeps showing up.</h1>
+      <a class="cta" href="#leaderboard">View the standings</a>
+    </div>
+    <div class="window" id="leaderboard">
+      <aside class="side">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2 id="board-title">NeuraNauts</h2>
+        <dl><div><dt>Solvers</dt><dd id="solverCount">—</dd></div><div><dt>Points earned</dt><dd id="pointTotal">—</dd></div><div><dt>Current leader</dt><dd id="leaderName">Awaiting first solve</dd></div></dl>
         <div class="social-links" aria-label="CtrlZ social media">
           <a href="https://www.instagram.com/ctrlz.community/" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on Instagram" title="Instagram"><img src="/images/instagram.webp" alt=""></a>
           <a href="https://x.com/ctrlz1234" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on X" title="X"><img src="/images/x.jpg" alt=""></a>
           <a href="https://chat.whatsapp.com/BSXdz7ED716FVBBLQwoffE?mode=wwt" target="_blank" rel="noopener noreferrer" aria-label="Join CtrlZ on WhatsApp" title="WhatsApp"><img src="/images/whatsapp.png" alt=""></a>
           <a href="https://www.linkedin.com/company/ctrlz-community/posts/" target="_blank" rel="noopener noreferrer" aria-label="CtrlZ on LinkedIn" title="LinkedIn"><img src="/images/linkedin.png" alt=""></a>
         </div>
-      </div>
-    </header>
-
-    <main id="home">
-      <section class="hero">
-        <div class="hero-cloud hero-cloud-a" aria-hidden="true"></div>
-        <div class="hero-cloud hero-cloud-b" aria-hidden="true"></div>
-        <div class="hero-content">
-          <div class="hero-kicker"><span></span> NEURANAUTS · PROBLEM OF THE DAY</div>
-          <h1>Think clearly.<br><span>Solve brilliantly.</span></h1>
-          <p class="hero-copy">A little progress every day adds up to something extraordinary.<br class="desktop-break"> Track your streak, climb the standings, and make your mark.</p>
-          <div class="hero-meta">
-            <span class="season-badge"><b>✳</b> MONTHLY STANDINGS</span>
-            <span class="month-display" id="monthDisplay">Loading season…</span>
-          </div>
+      </aside>
+      <div class="pane">
+        <div class="toolbar">
+          <label class="search-field"><input id="searchInput" type="search" placeholder="Search a participant" autocomplete="off" aria-label="Search participants"></label>
+          <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-icon" aria-hidden="true">↻</span> Refresh</button>
         </div>
-        <div class="hero-note" aria-hidden="true">
-          <span class="hero-note-dot"></span>
-          <span>ONE PROBLEM AT A TIME</span>
-          <span class="hero-note-star">✳</span>
-        </div>
-      </section>
-
-      <section class="leaderboard-panel" id="leaderboard" aria-labelledby="board-title">
-        <div class="panel-header">
-          <div>
-            <div class="panel-kicker">THE MONTHLY RACE</div>
-            <h2 id="board-title">Leaderboard<span class="heading-period">.</span></h2>
-            <p class="panel-subtitle">Every submission counts. Every point matters.</p>
-          </div>
-          <div class="panel-controls">
-            <label class="search-field">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.4 4.4"></path></svg>
-              <input id="searchInput" type="search" placeholder="Search a participant…" autocomplete="off" aria-label="Search leaderboard participants">
-            </label>
-            <button class="refresh-button" id="refreshButton" type="button"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span></button>
-          </div>
-        </div>
-
-        <div class="summary-strip" aria-label="Leaderboard summary">
-          <div class="summary-item"><span class="summary-label">SOLVERS</span><strong id="solverCount">—</strong></div>
-          <div class="summary-separator"></div>
-          <div class="summary-item"><span class="summary-label">POINTS EARNED</span><strong id="pointTotal">—</strong></div>
-          <div class="summary-separator"></div>
-          <div class="summary-item leader-summary"><span class="summary-label">CURRENT #1</span><strong id="leaderName">Awaiting first solve</strong></div>
-        </div>
-
         <div class="table-scroll">
           <table class="leaderboard-table">
             <thead><tr><th class="rank-heading">RANK</th><th>PARTICIPANT</th><th class="score-heading">TOTAL POINTS</th><th class="time-heading">LATEST SUBMISSION</th><th class="arrow-heading"><span class="sr-only">Details</span></th></tr></thead>
@@ -107,23 +66,22 @@
           <p id="emptyMessage">The standings will appear as soon as the first valid POTD submissions arrive.</p>
         </div>
         <div class="panel-footer">
-          <span class="sync-status"><i></i><span id="syncMessage">Connecting to the live sheet…</span></span>
+          <span class="sync-status"><i></i><span id="syncMessage">Loading scores…</span></span>
           <span id="lastUpdated">Last updated: —</span>
         </div>
-      </section>
-
-      <section class="closing-note">
-        <span class="closing-spark">✳</span>
-        <p>Consistency beats intensity.<br><strong>Keep showing up, NeuraNauts.</strong></p>
-      </section>
-
-      <footer class="site-footer">
-        <span>BUILT FOR THE CURIOUS MINDS OF <strong>NEURANAUTS</strong></span>
-        <span>POWERED BY <strong>CTRLZ COMMUNITY</strong> <b>✳</b></span>
-      </footer>
-    </main>
-  </div>
-  <script src="/script.js"></script>
-  <script src="/theme.js"></script>
+      
+      </div>
+    </div>
+  </section>
+  <section class="rules" id="rules">
+    <h2>How ranking works</h2>
+    <article><h3>Points add up.</h3><p>Your score is the total of every valid submission this month.</p></article>
+    <article><h3>Earlier wins ties.</h3><p>Equal points? Whoever reached their latest submission first ranks higher.</p></article>
+    <article><h3>Scores update by file.</h3><p>Standings come from the score file published with this site.</p></article>
+  </section>
+  <footer>Built for NeuraNauts by CtrlZ Community</footer>
+</main>
+<script src="/script.js"></script>
+<script src="/theme.js"></script>
 </body>
 </html>
