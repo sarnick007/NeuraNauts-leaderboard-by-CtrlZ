@@ -5,7 +5,6 @@ A responsive, monthly Problem of the Day leaderboard for **NeuraNauts**, present
 ## Live project
 
 - Website: https://neuranauts-leaderboard-by-ctrlz.vercel.app/
-- Repository: https://github.com/sarnick007/NeuraNauts-leaderboard-by-CtrlZ
 - Data source: [Published Google Sheets CSV](https://docs.google.com/spreadsheets/d/e/2PACX-1vRZDC7_zU1q5OmH5DaBADrjb0U0KXR3bDwqyBzYiQtFkVA-VrkrV9VqIO_t-D-ihD-Ikwc8anZ3UV9o/pub?output=csv)
 
 ## Design and interface
