@@ -183,6 +183,7 @@ function buildStandings(csv) {
 
   const timestampIndex = findColumn(headers, /timestamp|submitted at|submission time|^date$|^time$/);
   const latestSubmissionIndex = findColumn(headers, /latest submission|last submission|latest time/);
+  const rankIndex = findColumn(headers, /\b(rank|position|place)\b/);
   const nameIndex = findColumn(headers, /\b(name|full name|participant|student|solver|username)\b/);
   const scoreIndex = findColumn(headers, /\b(total points?|points?|total score|score|marks?)\b/);
 
@@ -197,7 +198,7 @@ function buildStandings(csv) {
    * order instead of re-sorting or combining rows. An optional Latest
    * Submission column is shown when present.
    */
-  if (timestampIndex < 0) {
+  if (timestampIndex < 0 || rankIndex >= 0) {
     const standings = [];
 
     for (const row of rows) {
@@ -207,8 +208,9 @@ function buildStandings(csv) {
       if (!name || /^(grand total|overall total|total)$/i.test(name)) continue;
       if (scoreText === "" || !Number.isFinite(score)) continue;
 
-      const lastTime = latestSubmissionIndex >= 0
-        ? parseTimestamp(row[latestSubmissionIndex], window.start)
+      const displayTimeIndex = latestSubmissionIndex >= 0 ? latestSubmissionIndex : timestampIndex;
+      const lastTime = displayTimeIndex >= 0
+        ? parseTimestamp(row[displayTimeIndex], window.start)
         : new Date(NaN);
 
       standings.push({
