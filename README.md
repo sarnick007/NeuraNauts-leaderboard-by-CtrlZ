@@ -1,38 +1,30 @@
 # NeuraNauts POTD Leaderboard
 
-A responsive, monthly Problem of the Day leaderboard for **NeuraNauts**, presented with **CtrlZ Community** branding. It reads the CtrlZ Google Sheet directly, reflects the order of a pre-sorted standings table, and refreshes automatically.
+A responsive Problem of the Day leaderboard for **NeuraNauts**, presented with **CtrlZ Community** branding.
 
 ## Live project
 
 - Website: https://neuranauts-leaderboard-by-ctrlz.vercel.app/
-- Data source: [CtrlZ NeuraNauts Google Sheet](https://docs.google.com/spreadsheets/d/1aFRA-Kwxzyr-ZY6W5RDLGmOATqo3wOdbLgj4s-GZHic/edit?gid=0#gid=0)
-- CSV endpoint: the first tab (`gid=0`) is fetched using Google's CSV export endpoint.
 
 ## Design and interface
 
-The interface follows a clean, light editorial direction inspired by Aside: generous whitespace, crisp sans-serif typography, a soft sky-blue/aqua pastel gradient hero, restrained borders, and a clear leaderboard table. A theme switch in the header lets visitors choose Light or Dark mode. Their choice is saved in local storage and restored on their next visit.
-
-The implementation stays lightweight with vanilla HTML, CSS and JavaScript. The static leaderboard does not need a React build, charting dependency or server-side database.
+The interface follows a clean, light editorial direction inspired by Aside: generous whitespace, crisp sans-serif typography, a soft sky-blue/aqua pastel gradient hero, restrained borders, and a clear leaderboard table. A theme switch lets visitors choose Light or Dark mode, with their preference saved locally.
 
 ## Features
 
-- CtrlZ Community logo and clickable Instagram, X, WhatsApp and LinkedIn links.
-- Light theme by default, plus persistent dark theme toggle.
-- Direct Google Sheets CSV fetch, refreshed every 15 seconds and when the tab becomes visible or the browser reconnects.
-- Pre-sorted standings tables retain the exact row order from the sheet.
-- Raw submission feeds are also supported: monthly points are aggregated per participant (case-insensitive), then ranked by total points and earliest submission time for tied scores.
-- Asia/Kolkata time-zone handling, participant search, responsive table scrolling, top-three rank treatments, and loading/empty/error states.
-- Vanilla HTML, CSS and JavaScript. No API key, install command or build step required.
+- CtrlZ Community logo and social links.
+- Light and dark themes.
+- Reads the committed `leaderboard.csv` data file.
+- Preserves the source ordering for pre-sorted standings.
+- Refreshes the displayed data periodically and when the tab becomes visible.
+- Asia/Kolkata time-zone handling, participant search, responsive table, top-three rank treatments, and loading/empty/error states.
+- Lightweight vanilla HTML, CSS and JavaScript; no API key, install command or build step required.
 
-## Google Sheets access and format
+## Updating the leaderboard
 
-The spreadsheet must be viewable by the public website. Set **General access** to **Anyone with the link** and the role to **Viewer**. Do not grant Editor access to the public.
+Replace `leaderboard.csv` with the latest approved standings export, keeping the columns `Timestamp`, `Name`, `POTD`, `Poll`, `Explanation`, and `Score`. Keep rows in the intended leaderboard order (highest score first). Commit the updated CSV to the production branch; the connected Vercel project will deploy the change.
 
-For a pre-computed standings table, include a participant column such as `Name` or `Participant`, and a score column such as `Total Points` or `Score`. The website preserves the rows' existing order, so keep the sheet sorted in the order you want visitors to see.
-
-An optional `Latest Submission` column is displayed when present. If the tab instead contains one row per submission, include `Timestamp`, `Name` and `Score`; the website aggregates monthly scores in IST.
-
-The leaderboard window starts on **22 December 2026** for the initial month. From the following month onward, raw submission feeds reset at the start of each calendar month in IST.
+The website reads the repository's CSV snapshot and does not expose a spreadsheet URL or depend on public spreadsheet permissions.
 
 ## Run locally
 
@@ -44,16 +36,16 @@ Then open http://localhost:8000.
 
 ## Deploy
 
-The repository is configured for Vercel static hosting. Import this repository using the **Other** framework preset, repository root as the Root Directory, and no Build or Install command. Pushes to the connected production branch trigger new deployments.
+The repository is configured for Vercel static hosting. Use the repository root as the Root Directory with no Build or Install command. Pushes to the connected production branch trigger deployments.
 
 ## Project structure
 
-- index.html — page structure, brand assets and theme control.
-- style.css — responsive light/dark visual design.
-- script.js — Google Sheets CSV fetch, standings parsing, sorting and rendering.
-- theme.js — accessible theme switching and local preference persistence.
-- images/ — CtrlZ logo and social media icons.
-- vercel.json — static-site configuration.
+- `index.html` — page structure, brand assets and theme control.
+- `style.css` — responsive light/dark visual design.
+- `script.js` — CSV loading, standings parsing and rendering.
+- `leaderboard.csv` — current leaderboard data snapshot.
+- `theme.js` — theme switching and local preference persistence.
+- `images/` — CtrlZ logo and social media icons.
 
 ## CtrlZ Community links
 
