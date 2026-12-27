@@ -1,10 +1,9 @@
 /*
  * NeuraNauts POTD Leaderboard
- * Reads the CtrlZ Google Sheet's first tab directly as CSV.
- * Summary tables keep their sheet order; submission feeds are aggregated
- * and ranked by total points.
+ * Reads the checked-in leaderboard.csv snapshot.
+ * Pre-sorted standings retain their source order.
  */
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/1aFRA-Kwxzyr-ZY6W5RDLGmOATqo3wOdbLgj4s-GZHic/gviz/tq?tqx=out:csv&gid=0";
+const SHEET_URL = "./leaderboard.csv";
 const START_DATE = new Date("2026-12-22T00:00:00+05:30");
 const REFRESH_INTERVAL_MS = 15000;
 const TIME_ZONE = "Asia/Kolkata";
@@ -184,6 +183,7 @@ function buildStandings(csv) {
   const timestampIndex = findColumn(headers, /timestamp|submitted at|submission time|^date$|^time$/);
   const latestSubmissionIndex = findColumn(headers, /latest submission|last submission|latest time/);
   const rankIndex = findColumn(headers, /\b(rank|position|place)\b/);
+  const hasScoreBreakdown = ["potd", "poll", "explanation"].every(column => headers.includes(column));
   const nameIndex = findColumn(headers, /\b(name|full name|participant|student|solver|username)\b/);
   const scoreIndex = findColumn(headers, /\b(total points?|points?|total score|score|marks?)\b/);
 
@@ -198,7 +198,7 @@ function buildStandings(csv) {
    * order instead of re-sorting or combining rows. An optional Latest
    * Submission column is shown when present.
    */
-  if (timestampIndex < 0 || rankIndex >= 0) {
+  if (timestampIndex < 0 || rankIndex >= 0 || hasScoreBreakdown) {
     const standings = [];
 
     for (const row of rows) {
